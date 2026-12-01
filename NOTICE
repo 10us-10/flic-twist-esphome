@@ -1,0 +1,14 @@
+flic_twist – ESPHome external component for Flic Twist buttons
+
+This product includes software derived from pyflic-ble
+(https://github.com/50ButtonsEach/pyflic-ble), Copyright Shortcut Labs,
+licensed under the Apache License, Version 2.0. The Twist protocol handling,
+the Chaskey-LTS MAC and the rotation tracking in components/flic_twist are
+translations of that Python code to C++.
+
+This product includes Monocypher 4.0.2 (https://monocypher.org), used for
+X25519 and Ed25519. Monocypher is dual-licensed under the 2-clause BSD licence
+and CC-0; see components/flic_twist/MONOCYPHER_LICENCE.md.
+
+Flic and Flic Twist are trademarks of Shortcut Labs. This project is not
+affiliated with or endorsed by Shortcut Labs.

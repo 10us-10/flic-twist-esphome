@@ -1,0 +1,53 @@
+# Voorbeeld: een ESP32 als "Flic hub" voor twee Flic Twists.
+# Vul de MAC-adressen van je eigen Twists in (zie README: "MAC-adres vinden").
+
+esphome:
+  name: flic-hub
+  friendly_name: Flic hub
+  # Elke Twist wordt een eigen apparaat in Home Assistant, verbonden via deze hub.
+  devices:
+    - id: twist_woonkamer
+      name: Flic Twist woonkamer
+      relation: via
+    - id: twist_keuken
+      name: Flic Twist keuken
+      relation: via
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+external_components:
+  - source: github://10us-10/flic-twist-esphome
+    components: [flic_twist]
+
+logger:
+
+api:
+  # De Twists moeten verbonden blijven als Home Assistant weg is.
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s
+
+esp32_ble:
+  # Eén verbinding per Twist (maximaal 9 op een ESP32; 4 is een veilige keuze).
+  max_connections: 4
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+
+flic_twist:
+  - mac_address: AA:BB:CC:DD:EE:01
+    device_id: twist_woonkamer
+  - mac_address: AA:BB:CC:DD:EE:02
+    device_id: twist_keuken

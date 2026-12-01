@@ -1,0 +1,6 @@
+# Nooit committen: geheimen en build-uitvoer
+secrets.yaml
+.esphome/
+__pycache__/
+*.pyc
+*.log

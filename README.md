@@ -1,40 +1,45 @@
-# flic_twist – Flic Twist rechtstreeks op een ESP32 (ESPHome)
+# flic_twist – Flic Twist directly on an ESP32 (ESPHome)
 
-Een ESPHome external component waarmee een ESP32 zelf als "Flic hub" werkt voor
-[Flic Twist](https://flic.io/flic-twist)-knoppen. De ESP32 koppelt de Twists, houdt ze
-permanent verbonden en geeft knopdrukken, draaien en de standen door aan Home Assistant.
+*English · [Nederlands](README.nl.md)*
 
-## Waarom
+An ESPHome external component that turns an ESP32 into a "Flic hub" for
+[Flic Twist](https://flic.io/flic-twist) buttons. The ESP32 pairs the Twists, keeps them
+connected permanently and reports presses, rotation and positions to Home Assistant.
 
-Met de Flic-integratie van Home Assistant (via Bluetooth-proxy's) zit de verbinding met de
-Twist in Home Assistant zelf. Bij elke herstart van Home Assistant valt die weg, de Twist
-stopt na korte tijd met adverteren en slaapt tot je hem aanraakt: de eerste klik daarna komt
-pas na ~10 s binnen.
+## Why
 
-Met deze component zit de verbinding op de ESP32. Home Assistant kan herstarten zonder dat
-de Twist het merkt; de eerste klik daarna werkt direct.
+With the Flic integration in Home Assistant (via Bluetooth proxies), the connection to the
+Twist lives inside Home Assistant. Every time Home Assistant restarts, that connection drops;
+the Twist soon stops advertising and sleeps until it is touched, so the first press afterwards
+arrives only after ~10 s.
 
-## Wat je krijgt in Home Assistant
+With this component the connection lives on the ESP32. Home Assistant can restart without the
+Twist noticing, and the first press afterwards works immediately.
 
-Per Twist een eigen apparaat (via `esphome: devices:`) met:
+## What you get in Home Assistant
 
-| Entiteit | Type | Toelichting |
+One device per Twist (via `esphome: devices:`) with:
+
+| Entity | Type | Notes |
 |---|---|---|
-| Knop | `event` | `click`, `double_click`, `hold`, `up`, `down`, `twist_increment`, `twist_decrement`, `push_twist_increment`, `push_twist_decrement` – dezelfde event-types als de Flic-integratie |
-| Twist position | `number` 0–100 % | stand bij gewoon draaien; zetten vanuit HA verplaatst de stand in de Twist (ledring) |
-| Push-twist position | `number` 0–100 % | stand bij indrukken + draaien |
-| Batterij | `sensor` (V) | elk uur bijgewerkt |
-| Signaalsterkte | `sensor` (dBm) | RSSI van de verbinding, elke minuut |
-| Verbonden | `binary_sensor` | sessie met de Twist actief |
-| Koppeling vergeten | `button` | wist de koppeling op de ESP32 |
+| Knop (button) | `event` | `click`, `double_click`, `hold`, `up`, `down`, `twist_increment`, `twist_decrement`, `push_twist_increment`, `push_twist_decrement` – the same event types as the Flic integration |
+| Twist position | `number` 0–100 % | position for plain rotation; setting it from HA moves the position on the Twist (LED ring) |
+| Push-twist position | `number` 0–100 % | position for press + rotate |
+| Batterij (battery) | `sensor` (V) | updated hourly |
+| Signaalsterkte (signal strength) | `sensor` (dBm) | RSSI of the connection, every minute |
+| Verbonden (connected) | `binary_sensor` | session with the Twist is active |
+| Koppeling vergeten (forget pairing) | `button` | erases the pairing on the ESP32 |
 
-Bestaande automatiseringen van de Flic-integratie werken na het vervangen van de entity-id's
-(de draai-events hebben geen attributen zoals `mode_percentage`; lees de stand uit de
-`number`-entiteit, die wordt vóór het event bijgewerkt).
+The default entity names are Dutch; override any of them in YAML, for example
+`button: {name: "Button"}` or `battery: {name: "Battery"}` under a Twist.
 
-## Gebruik
+Existing automations written for the Flic integration work after replacing the entity IDs. The
+rotation events carry no attributes such as `mode_percentage`: read the position from the
+`number` entity instead, which is updated before the event fires.
 
-Zie [example.yaml](example.yaml). In het kort:
+## Usage
+
+See [example.yaml](example.yaml). In short:
 
 ```yaml
 external_components:
@@ -42,7 +47,7 @@ external_components:
     components: [flic_twist]
 
 esp32_ble:
-  max_connections: 4        # één per Twist
+  max_connections: 4        # one per Twist
 
 esp32_ble_tracker:
   scan_parameters:
@@ -50,49 +55,51 @@ esp32_ble_tracker:
 
 flic_twist:
   - mac_address: AA:BB:CC:DD:EE:01
-    device_id: twist_woonkamer   # uit esphome: devices:
+    device_id: twist_living_room   # from esphome: devices:
 ```
 
-- Alleen ESP-IDF (`esp32: framework: type: esp-idf`), getest met ESPHome 2026.11 op een
-  gewone ESP32 (esp32dev).
-- Bij meer dan één Twist is `device_id` verplicht; ESPHome waarschuwt als `max_connections`
-  te laag is.
-- Zet `api: reboot_timeout: 0s`, anders herstart de ESP32 als Home Assistant 15 min weg is.
-- Een Bluetooth-proxy op dezelfde ESP32 is niet nodig en niet getest.
+- ESP-IDF only (`esp32: framework: type: esp-idf`). Tested with ESPHome 2026.11 on a plain
+  ESP32 (esp32dev), with up to three Twists per ESP32.
+- With more than one Twist, `device_id` is required; ESPHome warns when `max_connections` is
+  too low.
+- Set `api: reboot_timeout: 0s`, otherwise the ESP32 reboots when Home Assistant has been away
+  for 15 minutes.
+- A Bluetooth proxy on the same ESP32 is not needed and has not been tested.
 
-## Koppelen
+## Pairing
 
-1. Haal de Twist eerst weg uit de Flic-app of de Flic-integratie van Home Assistant (of schakel
-   die uit): een Twist praat met één client tegelijk.
-2. Flash de ESP32 met de Twist in de config.
-3. Houd de Twist ~7 s ingedrukt tot de led knippert. De ESP32 koppelt hem en bewaart de
-   koppelsleutel in het flashgeheugen; een herstart of update van de ESP32 overleeft dat.
+1. Remove the Twist from the Flic app or from Home Assistant's Flic integration first (or disable
+   it there): a Twist talks to one client at a time.
+2. Flash the ESP32 with the Twist in its config.
+3. Hold the Twist for ~7 s until the LED blinks. The ESP32 pairs it and stores the pairing key in
+   flash; reboots and updates of the ESP32 keep it.
 
-### MAC-adres vinden
+### Finding the MAC address
 
-Zet de Twist in koppelmodus; de log van een ESP32 met deze component meldt
-`Twist in koppelmodus gezien: AA:BB:CC:DD:EE:FF`. In Home Assistant staat het adres ook bij
-het apparaat van de Flic-integratie (verbinding "bluetooth").
+Put the Twist in pairing mode; the log of an ESP32 running this component reports
+`Twist in koppelmodus gezien: AA:BB:CC:DD:EE:FF` ("Twist seen in pairing mode"). In Home
+Assistant the address is also listed on the Flic integration's device (connection "bluetooth").
 
-## Goed om te weten
+## Good to know
 
-- **Nette verbreking = slapende Twist.** Verbreekt de ESP32 de verbinding netjes, dan adverteert
-  de Twist niet meer en slaapt hij tot je hem aanraakt. Bij verlies van de verbinding (herstart,
-  stroom weg) adverteert hij wel en verbindt hij binnen ~7 s opnieuw. Daarom negeert de
-  component het verbreekverzoek dat ESPHome bij een OTA-update stuurt.
-- **Slaapt de Twist toch** (bv. ESP32 lang zonder stroom), dan wekt de eerste aanraking hem;
-  de klik komt ~1,5 s later alsnog door.
-- **Klikken terwijl Home Assistant weg is** komen bij de ESP32 binnen maar worden niet bewaard.
-- **Firmware:** Twist-firmware 1 en 2 werken (verschillend event-formaat, automatisch herkend).
-- **Bereik:** tot ongeveer -85 dBm werkt het betrouwbaar; kijk naar de sensor Signaalsterkte.
+- **A clean disconnect puts the Twist to sleep.** If the ESP32 closes the connection cleanly, the
+  Twist stops advertising and sleeps until it is touched. When the connection is *lost* (reboot,
+  power cut) it does advertise and reconnects within ~7 s. That is why the component ignores the
+  disconnect request ESPHome sends at the start of an OTA update.
+- **If the Twist does fall asleep** (e.g. the ESP32 was unpowered for a long time), the first touch
+  wakes it; the press still comes through ~1.5 s later.
+- **Presses while Home Assistant is down** reach the ESP32 but are not buffered.
+- **Firmware:** Twist firmware 1 and 2 both work (different event format, detected automatically).
+- **Range:** reliable down to about -85 dBm; watch the signal strength sensor.
+- Log messages are in Dutch.
 
-## Hoe het werkt
+## How it works
 
-Zie [docs/protocol.md](docs/protocol.md): koppelen (X25519 + Ed25519), sessie (quick verify),
-Chaskey-LTS-MAC per pakket, events en standen.
+See [docs/protocol.md](docs/protocol.md) (Dutch): pairing (X25519 + Ed25519), session (quick
+verify), Chaskey-LTS MAC per packet, events and positions.
 
-## Licentie
+## License
 
-Apache-2.0, zie [LICENSE](LICENSE) en [NOTICE](NOTICE). De protocolafhandeling is een vertaling
-van [pyflic-ble](https://github.com/50ButtonsEach/pyflic-ble) (Shortcut Labs, Apache-2.0);
-crypto via [Monocypher](https://monocypher.org). Niet gelieerd aan Shortcut Labs / Flic.
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The protocol handling is a translation of
+[pyflic-ble](https://github.com/50ButtonsEach/pyflic-ble) (Shortcut Labs, Apache-2.0); crypto via
+[Monocypher](https://monocypher.org). Not affiliated with Shortcut Labs / Flic.

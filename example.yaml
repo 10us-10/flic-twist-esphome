@@ -1,16 +1,16 @@
-# Voorbeeld: een ESP32 als "Flic hub" voor twee Flic Twists.
-# Vul de MAC-adressen van je eigen Twists in (zie README: "MAC-adres vinden").
+# Example: an ESP32 acting as a "Flic hub" for two Flic Twists.
+# Fill in the MAC addresses of your own Twists (see README: "Finding the MAC address").
 
 esphome:
   name: flic-hub
   friendly_name: Flic hub
-  # Elke Twist wordt een eigen apparaat in Home Assistant, verbonden via deze hub.
+  # Every Twist becomes its own device in Home Assistant, connected via this hub.
   devices:
-    - id: twist_woonkamer
-      name: Flic Twist woonkamer
+    - id: twist_living_room
+      name: Flic Twist living room
       relation: via
-    - id: twist_keuken
-      name: Flic Twist keuken
+    - id: twist_kitchen
+      name: Flic Twist kitchen
       relation: via
 
 esp32:
@@ -25,7 +25,7 @@ external_components:
 logger:
 
 api:
-  # De Twists moeten verbonden blijven als Home Assistant weg is.
+  # Keep the Twists connected while Home Assistant is away: never reboot because of it.
   reboot_timeout: 0s
   encryption:
     key: !secret api_encryption_key
@@ -39,7 +39,7 @@ wifi:
   reboot_timeout: 0s
 
 esp32_ble:
-  # Eén verbinding per Twist (maximaal 9 op een ESP32; 4 is een veilige keuze).
+  # One connection per Twist (an ESP32 allows up to 9; 4 is a safe choice).
   max_connections: 4
 
 esp32_ble_tracker:
@@ -48,6 +48,21 @@ esp32_ble_tracker:
 
 flic_twist:
   - mac_address: AA:BB:CC:DD:EE:01
-    device_id: twist_woonkamer
+    device_id: twist_living_room
   - mac_address: AA:BB:CC:DD:EE:02
-    device_id: twist_keuken
+    device_id: twist_kitchen
+    # Optional: override the default (Dutch) entity names.
+    button:
+      name: Button
+    twist_position:
+      name: Twist position
+    push_twist_position:
+      name: Push-twist position
+    battery:
+      name: Battery
+    rssi:
+      name: Signal strength
+    connected:
+      name: Connected
+    forget_pairing:
+      name: Forget pairing
